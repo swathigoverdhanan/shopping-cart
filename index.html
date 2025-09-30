@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Shopping Cart with Session Tracking</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 20px;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      padding: 10px;
+      background: #f4f4f4;
+      border-radius: 6px;
+    }
+    .products {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 15px;
+    }
+    .product {
+      border: 1px solid #ccc;
+      padding: 15px;
+      border-radius: 6px;
+      text-align: center;
+    }
+    .product button {
+      margin-top: 10px;
+      padding: 6px 12px;
+      cursor: pointer;
+    }
+    .category {
+      margin-bottom: 20px;
+    }
+    .highlight {
+      font-weight: bold;
+      color: green;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h2>🛒 My Shop</h2>
+    <div>
+      Cart: <span id="cartCount">0</span> items
+    </div>
+  </header>
+
+  <div class="category">
+    <label for="categorySelect">Last Viewed Category: </label>
+    <select id="categorySelect">
+      <option value="electronics">Electronics</option>
+      <option value="fashion">Fashion</option>
+      <option value="books">Books</option>
+    </select>
+    <span id="savedCategory"></span>
+  </div>
+
+  <div class="products">
+    <div class="product">
+      <h3>Phone</h3>
+      <p>$500</p>
+      <button class="addCart" data-name="Phone" data-price="500">Add to Cart</button>
+    </div>
+    <div class="product">
+      <h3>Laptop</h3>
+      <p>$1200</p>
+      <button class="addCart" data-name="Laptop" data-price="1200">Add to Cart</button>
+    </div>
+    <div class="product">
+      <h3>Headphones</h3>
+      <p>$150</p>
+      <button class="addCart" data-name="Headphones" data-price="150">Add to Cart</button>
+    </div>
+  </div>
+
+  <script>
+    // Cart and count
+    const cartCount = document.getElementById("cartCount"); // getElementById
+    const addButtons = document.querySelectorAll(".addCart"); // querySelectorAll
+    const categorySelect = document.getElementById("categorySelect");
+    const savedCategoryText = document.getElementById("savedCategory");
+
+    // Load cart from localStorage or empty array
+    let cart = JSON.parse(localStorage.getItem("cart")) || [];
+
+    // Save cart to localStorage
+    function saveCart() {
+      localStorage.setItem("cart", JSON.stringify(cart));
+    }
+
+    // Update cart count
+    function updateCartCount() {
+      cartCount.textContent = cart.length;
+    }
+
+    // Add to cart functionality
+    addButtons.forEach(btn => {
+      btn.addEventListener("click", () => {
+        const name = btn.getAttribute("data-name");
+        const price = btn.getAttribute("data-price");
+        cart.push({ name, price });
+        saveCart();
+        updateCartCount();
+      });
+    });
+
+    // Handle category selection -> SessionStorage
+    categorySelect.addEventListener("change", () => {
+      sessionStorage.setItem("lastCategory", categorySelect.value);
+      showSavedCategory();
+    });
+
+    function showSavedCategory() {
+      const last = sessionStorage.getItem("lastCategory");
+      if (last) {
+        savedCategoryText.textContent = `(saved: ${last})`;
+        savedCategoryText.classList.add("highlight");
+        categorySelect.value = last;
+      }
+    }
+
+    // Initial setup
+    updateCartCount();
+    showSavedCategory();
+  </script>
+</body>
+</html>
